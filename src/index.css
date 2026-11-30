@@ -1,0 +1,484 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #12160f;
+  --panel: #1b2117e8;
+  --line: #4a5539;
+  --fg: #e8e6d6;
+  --mute: #a3a78c;
+  --accent: #d8b45a;
+  --ua: #4c9be8;
+  --ru: #e0584a;
+  --ok: #8fbf5a;
+  --head: 'Oswald', Impact, sans-serif;
+  --body: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+canvas {
+  display: block;
+}
+
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  background: #0b0e09b8;
+  padding-block: 20px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  z-index: 5;
+}
+
+.panel {
+  margin: auto;
+  width: 100%;
+  max-width: 680px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 22px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel h1 {
+  font: 600 40px/1 var(--head);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.panel h2 {
+  font: 500 28px/1.1 var(--head);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.tag {
+  font: 12px var(--mono);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 2px 8px;
+  vertical-align: middle;
+  margin-left: 10px;
+  letter-spacing: 0.08em;
+}
+
+.panel p {
+  margin: 0;
+  color: var(--mute);
+  line-height: 1.5;
+}
+
+.panel fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.panel legend {
+  font: 12px var(--mono);
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0 0 6px;
+}
+
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#game button {
+  font: 500 15px var(--body);
+  color: var(--fg);
+  background: #262d1f;
+  border: 1px solid var(--line);
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+#game button:hover {
+  border-color: var(--accent);
+}
+
+#game button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.opts button {
+  flex: 1 1 140px;
+  text-align: left;
+}
+
+.opts button small {
+  display: block;
+  font: 12px var(--body);
+  color: var(--mute);
+  margin-top: 3px;
+}
+
+.opts button[aria-pressed='true'] {
+  background: #3a4328;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+#sideUA b {
+  color: var(--ua);
+}
+
+#sideRU b {
+  color: var(--ru);
+}
+
+#game button.go {
+  background: var(--accent);
+  color: #171a10;
+  border-color: var(--accent);
+  font: 600 20px var(--head);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 12px;
+}
+
+.keys {
+  font: 12px/1.8 var(--mono);
+  color: var(--mute);
+}
+
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--mono);
+  text-shadow: 0 1px 3px #000;
+}
+
+#top {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: min(380px, 70%);
+}
+
+#score {
+  font: 600 22px var(--head);
+  letter-spacing: 0.05em;
+}
+
+#flags {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.flag {
+  width: 34px;
+  height: 34px;
+  border: 2px solid #aaa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 17px var(--head);
+  background: #0008;
+  position: relative;
+}
+
+.flag i {
+  position: absolute;
+  left: 0;
+  bottom: -7px;
+  height: 3px;
+  width: 0;
+}
+
+#compass {
+  font-size: 13px;
+  margin-top: 12px;
+  color: var(--accent);
+}
+
+#vitals {
+  position: absolute;
+  left: max(14px, env(safe-area-inset-left, 0px));
+  bottom: 14px;
+  width: 210px;
+  font-size: 13px;
+}
+
+.bar {
+  height: 7px;
+  background: #0009;
+  margin: 3px 0 7px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+#ammo {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: 14px;
+  text-align: right;
+  font-size: 13px;
+}
+
+#ammo b {
+  font: 600 34px var(--head);
+}
+
+#mini {
+  position: absolute;
+  width: min(80vmin, 560px);
+  height: min(80vmin, 560px);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--line);
+  background: #0009;
+  z-index: 2;
+}
+
+#feed {
+  position: absolute;
+  right: max(10px, env(safe-area-inset-right, 0px));
+  top: 66px;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+#msg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 64%;
+  text-align: center;
+  font: 500 17px var(--head);
+  letter-spacing: 0.04em;
+}
+
+#dim {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 180px 70px #000;
+  opacity: 0;
+}
+
+#act {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  background: #10140ddd;
+  border-color: var(--accent);
+  min-width: 230px;
+  max-width: 80%;
+  overflow: hidden;
+  touch-action: none;
+  z-index: 3;
+}
+
+#act i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 0;
+  background: var(--accent);
+}
+
+#droneUI {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, #0000 0 3px, #0002 3px 4px);
+  color: #dfffe0;
+  font-size: 13px;
+}
+
+#droneInfo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 86px;
+  white-space: nowrap;
+  background: #0008;
+  padding: 4px 10px;
+}
+
+#droneHelp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 62px;
+  text-align: center;
+  font-size: 12px;
+}
+
+#hud.flying #vitals,
+#hud.flying #ammo {
+  opacity: 0.35;
+}
+
+#warn {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 27%;
+  text-align: center;
+  font: 600 18px var(--head);
+  color: #ff7a5c;
+  letter-spacing: 0.04em;
+}
+
+#hurt {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 120px 40px #a0100c;
+  opacity: 0;
+}
+
+#scope {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 0 34vmin, #000 34.5vmin);
+}
+
+#scope::before,
+#scope::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 34vmin);
+  width: 1px;
+  height: 68vmin;
+  background: #000;
+}
+
+#scope::after {
+  top: 50%;
+  left: calc(50% - 34vmin);
+  height: 1px;
+  width: 68vmin;
+}
+
+#touch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#stick {
+  position: absolute;
+  left: 30px;
+  bottom: 96px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid #fff6;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#knob {
+  position: absolute;
+  left: 35px;
+  top: 35px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #fff6;
+}
+
+#tbtns {
+  position: absolute;
+  right: 12px;
+  bottom: 88px;
+  display: grid;
+  grid-template-columns: repeat(3, 62px);
+  gap: 8px;
+  pointer-events: auto;
+}
+
+#tbtns button {
+  height: 54px;
+  padding: 0;
+  font-size: 12px;
+  background: #0008;
+  touch-action: none;
+}
+
+#pauseBtn {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  pointer-events: auto;
+  background: #0008;
+}
+
+@media (max-width: 600px) {
+  #top {
+    left: auto;
+    right: 6px;
+    transform: none;
+    width: 240px;
+    top: 56px;
+  }
+  #feed {
+    top: 170px;
+  }
+  .panel h1 {
+    font-size: 30px;
+  }
+  #vitals {
+    width: 130px;
+  }
+}

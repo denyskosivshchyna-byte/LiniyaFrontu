@@ -1,0 +1,6 @@
+{
+  "name": "Лінія фронту",
+  "description": "Тактичний 3D шутер з технікою, дронами та реалістичною фізикою підвіски.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
